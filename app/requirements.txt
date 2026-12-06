@@ -1,0 +1,11 @@
+# Runtime dependencies for CardCam Zero.
+# On Raspberry Pi OS, prefer apt for the hardware-bound bits:
+#   sudo apt install python3-picamera2 python3-pygame python3-numpy python3-pil
+# picamera2 is deliberately not a pip dependency: it ships with libcamera.
+numpy>=1.21
+Pillow>=9.0
+pygame>=2.0
+
+# Optional hardware extras:
+#   smbus2>=0.4     # MCP23017 control panel over I2C (pip install smbus2)
+#   picamera2       # apt: sudo apt install python3-picamera2

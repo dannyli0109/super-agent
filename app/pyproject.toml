@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cardcam-zero"
+version = "0.1.0"
+description = "A retro camera UI and Fujifilm-inspired film simulations for the M5Stack Cardputer Zero"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+  "numpy>=1.21",
+  "Pillow>=9.0",
+  "pygame>=2.0",
+]
+
+[project.optional-dependencies]
+# picamera2 is best installed through apt on Raspberry Pi OS (libcamera
+# bindings are tied to the system Python); smbus2 is only needed for the panel.
+hardware = ["smbus2>=0.4"]
+dev = ["pytest>=7"]
+
+[project.scripts]
+cardcam = "cardcam.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["cardcam*", "tools*"]
+
+[tool.setuptools.package-data]
+cardcam = ["assets/fonts/*.ttf", "assets/fonts/*.txt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

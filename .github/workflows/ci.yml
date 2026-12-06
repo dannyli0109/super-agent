@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "agent/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    name: App tests + headless demo
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy Pillow pytest
+      - name: Unit tests
+        working-directory: app
+        run: python -m pytest -q
+      - name: Headless screenshot demo
+        working-directory: app
+        run: python -m cardcam --demo --out /tmp/cardcam-demo
+      - name: Check demo output
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          out = Path('/tmp/cardcam-demo')
+          ui = ['live_provia.png', 'live_velvia.png', 'live_acros.png',
+                'live_grid.png', 'film_toast.png', 'film_picker.png',
+                'capture_flash.png', 'review.png', 'delete_confirm.png']
+          for name in ui:
+              p = out / name
+              assert p.is_file(), p
+              assert Image.open(p).size == (320, 170), (name, Image.open(p).size)
+          assert Image.open(out / 'captured.png').size == (1640, 1232)
+          assert Image.open(out / 'captured.jpg').size == (1640, 1232)
+          print('demo screenshots OK:', len(list(out.iterdir())), 'files')
+          PY
+
+  case:
+    name: Printable parts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install OpenSCAD and validators
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openscad
+          python -m pip install --upgrade pip
+          python -m pip install numpy trimesh
+      - name: Validate committed STLs
+        run: python case/validate.py
+      - name: Re-export from OpenSCAD
+        run: bash case/export.sh /tmp/case-stl
+      - name: Validate regenerated STLs
+        run: python case/validate.py /tmp/case-stl
