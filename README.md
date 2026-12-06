@@ -158,9 +158,9 @@ See [docs/bom.md](docs/bom.md). Highlights:
 - M5Stack Cardputer Zero (C154 / C154-V1);
 - ~100 g PLA/PETG in black + silver/grey + red (or two colours on the X2D);
 - 9 × 6 × 6 × 5 mm tactile switches;
-- 1 × MCP23017 (DIP-28 or a 3.3 V module), 1 × AMS1117-3.3, 2 × 10 kΩ,
+- 1 × MCP23017 (DIP-28 or a 3.3 V module), 1 × AMS1117-3.3, 3 × 10 kΩ,
   2 × 100 nF, 2 × 10 µF;
-- 4-pin 2.54 mm female header + 4 wires; 86 × 26 mm perfboard;
+- 4-pin 2.54 mm female header + 4 wires; 86 × 24 mm perfboard;
 - 1/4-20 heat-set insert (6.4 × 8 mm);
 - 2 × M3 × 16 and 4 × M2.5 × 8 self-tapping screws;
 - 1 mm foam sheet, CA glue.
