@@ -1,182 +1,110 @@
-# Control panel wiring (MCP23017)
+# Mechanical key panel
 
-The control deck has nine buttons: shutter, D-pad up/down/left/right, zoom +,
-zoom −, preview and delete. They are read through an **MCP23017** 16-bit I²C
-expander on the Cardputer Zero's **EXT 2.54-14P** header. There is no firmware
-and no kernel driver: the app polls the expander over I²C.
+CardCam Zero v0.2 uses **no electronics**: nine printed caps in a 2 mm panel
+press the Cardputer Zero's own keyboard keys. Each cap is a captive plunger;
+the key's own spring returns it. The app maps the keys below, so there is no
+firmware, driver, soldering or I²C.
 
-![MCP23017 control-panel wiring](../hardware/panel-wiring.png)
+![Key map](../hardware/keymap.png)
 
-The diagram is a wiring aid built around net labels; the table below is the
-authoritative connection list.
+## Key map
 
-## 1. EXT header connections
+| Control | Built-in key | App action | Cap head |
+|---|---|---|---|
+| Shutter | `space` (bottom-right) | take photo / confirm | 13 mm, red, big |
+| D-pad up | `W` | up / EV + | 6 mm arrow |
+| D-pad left | `A` | left / previous film | 6 mm arrow |
+| D-pad down | `S` | down / EV − | 6 mm arrow |
+| D-pad right | `D` | right / next film | 6 mm arrow |
+| Zoom − | `O` | zoom out | 6 mm minus |
+| Zoom + | `K` | zoom in | 6 mm plus |
+| Preview | `P` | review last shot | 6 mm play |
+| Delete | `L` | move shot to trash | 6 mm trash |
 
-The EXT header is a 2 × 7, 2.54 mm male header on the top edge. Only four pins
-are used; they are all in the even row and can be picked up with a 4-pin
-2.54 mm female header (J1).
+The app's live/review maps include the aliases `o`, `k` and `l`; `space`,
+`w/a/s/d` and `p` were already mapped. The panel is simply a mechanical
+keyboard overlay.
 
-| J1 pin | EXT pin | Signal | Direction | Notes |
-| --- | --- | --- | --- | --- |
-| 1 | **4** | GND | — | common ground for the panel |
-| 2 | **6** | 5VOUT | power | LDO input; 5 V, not 3.3 V |
-| 3 | **8** | G2 / I²C1 SDA | data | 3.3 V logic |
-| 4 | **10** | G3 / I²C1 SCL | clock | 3.3 V logic |
+## Coordinates
 
-Pin 2 (5VIN) and the other header pins are not used. Pin 4 (GND) is the only
-ground on the header; take all panel grounds back to it.
+Positions are in the case frame: **x** = width (device centre 0, +x = right
+when looking at the front), **z** = height (device bottom 0). The panel is a
+78 × 26 × 2 mm plate on the rear bezel's outer face (y = 26.1 … 28.1 mm).
 
-> The EXT 5VOUT is a 5 V output. It is **not** 3.3 V. The CM0's I²C pins are
-> 3.3 V and are not 5 V tolerant.
+| Cap | x (mm) | z (mm) |
+|---|---|---|
+| Shutter | 37.5 | 3.5 |
+| W / up | −22.5 | 23.0 |
+| A / left | −30.0 | 16.5 |
+| S / down | −22.5 | 16.5 |
+| D / right | −15.0 | 16.5 |
+| O / zoom − | 30.0 | 23.0 |
+| P / preview | 37.5 | 23.0 |
+| K / zoom + | 22.5 | 16.5 |
+| L / delete | 30.0 | 16.5 |
 
-## 2. Power
+Panel screws: **(−33.0, 0.75)** and **(41.0, 12.0)**, 2 × M2 × 5 self-tapping.
 
-| Part | Connection |
-| --- | --- |
-| AMS1117-3.3 IN (pin 3) | EXT pin 6, 5VOUT; 10 µF + 100 nF to GND |
-| AMS1117-3.3 OUT (pin 2, tab) | 3.3 V rail; 10 µF + 100 nF to GND |
-| AMS1117-3.3 GND (pin 1) | GND |
+The coordinates come from M5Stack's public Cardputer Zero front-cover model;
+the keys are 7.5 mm apart in x. The caps are deliberately small (6 mm heads)
+so they clear the 2 mm screen frame and the adjacent keys. The stems are
+printed long on purpose — **trim them to the real keys**.
 
-The MCP23017, the I²C pull-ups and the switches all run at 3.3 V. The panel
-draws only a few milliamps, well inside the EXT header's 5 V budget. Check the
-3.3 V rail with a multimeter **before** connecting the panel to the device.
+## Cap design
 
-## 3. MCP23017 connections
+Each normal cap (STL `04_key_caps.stl`) is:
 
-DIP-28 pinout; A0/A1/A2 low gives address **0x20**.
+- **head** Ø 6.0 × 3.0 mm above the panel;
+- **neck** Ø 5.8 through the 2 mm panel;
+- **flange** Ø 6.5 × 0.6 under the panel (captive — the head Ø 6.0 passes the
+  6.2 hole from the inside, the flange does not);
+- **stem** Ø 3.0 × 1.8 below the flange, trimmed to ~0.5–1 mm above the key.
 
-| MCP pin | Name | Connect to | Notes |
-| --- | --- | --- | --- |
-| 9 | VDD | 3.3 V | 100 nF to GND |
-| 10 | VSS | GND | |
-| 12 | SCL | EXT pin 10 / G3 | 10 kΩ pull-up to 3.3 V |
-| 13 | SDA | EXT pin 8 / G2 | 10 kΩ pull-up to 3.3 V |
-| 15 | A0 | GND | address 0x20 |
-| 16 | A1 | GND | |
-| 17 | A2 | GND | |
-| 18 | /RESET | 3.3 V via 10 kΩ | or tie to 3.3 V |
-| 19, 20 | INTB, INTA | not connected | the app polls |
-| 11, 14 | NC | not connected | |
-| 28 | GPA0 | S1 → GND | **shutter** |
-| 27 | GPA1 | S2 → GND | **zoom in** |
-| 26 | GPA2 | S3 → GND | **zoom out** |
-| 25 | GPA3 | S4 → GND | **preview / review** |
-| 24 | GPA4 | S5 → GND | **delete** |
-| 23 | GPA5 | S6 → GND | **D-pad up** |
-| 22 | GPA6 | S7 → GND | **D-pad down** |
-| 21 | GPA7 | S8 → GND | **D-pad left** (previous film) |
-| 1 | GPB0 | S9 → GND | **D-pad right** (next film) |
-| 2–8 | GPB1–GPB7 | not connected | spare inputs, ignored |
+The shutter is one normal plunger plus a separate **13 mm red cap** with a
+6.1 mm socket that snaps over the plunger's head (`05_shutter_cap.stl`).
 
-Each switch connects its MCP pin to **GND**; the app enables the MCP23017's
-internal 100 kΩ pull-ups (`GPPU = 0xFF`). No external pull-up resistors are
-needed on the switches. The I²C lines do need their 10 kΩ pull-ups to 3.3 V
-unless the expander board already provides them.
+The panel has a 6.2 mm hole for each cap and two countersunk M2 holes. The
+rear bezel has Ø 1.8 mm pilot holes at the screw positions.
 
-## 4. Perfboard layout
+## Build
 
-The deck's electronics bay takes an **86 × 24 mm** piece of 2.54 mm perfboard
-(cut from 10 × 15 cm stock). The nine switches sit at the deck's button
-positions in the case coordinate system (X = 0 at the centre, Y = 0 at the
-device back; the deck spans Y = −8 … +27):
+1. Print `03_key_panel.stl` flat and the caps head-up. The shutter cap prints
+   socket-down.
+2. Push the nine normal caps through the panel **from the inside**, head
+   first; the flange stops under the plate. The caps are captive.
+3. Put the panel on the rear bezel over the lower keyboard; start the two
+   M2 × 5 screws (do not overtighten — the bezel is 3 mm).
+4. Fit the red shutter cap over the bottom-right plunger (the space key).
+5. With the device installed and powered **off**, press each cap. Trim its
+   stem with a craft knife until the key is just at rest and the cap moves
+   ~0.5–1 mm before the key bottoms out. Remove material in small steps.
+6. Power on, open the app, and test: shutter, D-pad, zoom, preview, delete.
+   The app's UI responds exactly as if the keys were typed.
 
-| Button | Action | X (mm) | Y (mm) | MCP pin |
-| --- | --- | --- | --- | --- |
-| S1 | shutter | +38 | 15 | GPA0 (28) |
-| S2 | zoom in | +22 | 17 | GPA1 (27) |
-| S3 | zoom out | +22 | 7 | GPA2 (26) |
-| S4 | preview | −40 | 20 | GPA3 (25) |
-| S5 | delete | −40 | 4 | GPA4 (24) |
-| S6 | up | −22 | 20 | GPA5 (23) |
-| S7 | down | −22 | 4 | GPA6 (22) |
-| S8 | left | −30 | 12 | GPA7 (21) |
-| S9 | right | −14 | 12 | GPB0 (1) |
+Do not glue the caps: they must float on the keys. The key spring returns
+both the key and the cap.
 
-Place the MCP23017, the LDO, the capacitors and the 4-pin connector in the
-middle of the board, away from the switches. The switch bodies are 6 × 6 mm
-and seat against the underside of the deck's 2 mm top plate; the printed cap
-necks pass through the deck's 6.4 mm holes and their 3.7 mm sockets sit on the
-3.5 mm switch actuators. The board is pressed up by a 2 mm foam pad on the
-deck bottom cover.
+## Keyboard access
 
-Suggested build order:
+The panel covers the lower keyboard (QWERTY/ASDF/ZXCV/space). The number row
+and the top edge (EXT header, microSD) remain exposed. To type normally,
+remove the two M2 screws and lift the panel off; the caps stay in the panel.
+The top edge is open; the microSD is reachable without tools.
 
-1. socket or chip first, then the LDO/caps/resistors, then the 4-pin connector,
-   then the nine switches;
-2. keep the I²C wires short and twisted with a ground return if the panel
-   proves noisy;
-3. label the J1 cable before plugging it in: **GND, 5V, SDA, SCL** in that
-   order.
+## Troubleshooting
 
-## 5. Software configuration
+| Symptom | Fix |
+|---|---|
+| A cap does nothing | Trim the stem a little more; check the cap is over the right key. |
+| A key is held down | Stem too long — trim until the key rests fully up. |
+| Cap pops out | The flange is worn/damaged; reprint the cap (0.1–0.15 mm lip). |
+| Panel rocks | Check the two screws are seated and the keyboard opening is clear. |
+| Wrong action | Check the key map; the app aliases are `o/k/l`, `space`, `w/a/s/d`, `p`. |
 
-The app defaults match the diagram:
+## Safety
 
-```python
-# app/cardcam/config.py
-PANEL_BUS = 1          # /dev/i2c-1
-PANEL_ADDRESS = 0x20   # A0..A2 = GND
-PANEL_DEBOUNCE_SECONDS = 0.020
-PANEL_ACTIONS = ("shutter", "zoom_in", "zoom_out", "preview", "delete",
-                 "up", "down", "left", "right")  # GPA0..GPA7, GPB0
-```
+The panel only presses keys; it carries no power. Power the device **off**
+while fitting or trimming the stems, and do not force a cap if it binds — the
+keyboard is part of the device.
 
-On the device:
-
-```bash
-sudo apt install -y i2c-tools
-sudo raspi-config nonint do_i2c 0        # enable I2C
-sudo usermod -aG i2c "$USER"             # log out / back in
-i2cdetect -y 1                           # expect 20 in the grid
-cd app && python3 -m pip install smbus2
-```
-
-If the expander appears on another bus, change `PANEL_BUS` (or use
-`i2cdetect -l` to find the CM0 bus). If you changed A0–A2, change
-`PANEL_ADDRESS`.
-
-The app opens the panel at startup. If `smbus2` is missing, `/dev/i2c-1` cannot
-be opened, or nothing answers at 0x20, it logs the reason once and continues
-keyboard-only. To test the panel by itself:
-
-```bash
-cd app
-python3 - <<'PY'
-import time
-from cardcam.input import Panel
-p = Panel.open()
-print("panel ready at", hex(p.address))
-while True:
-    actions = p.poll()
-    if actions:
-        print([a.value for a in actions])
-    time.sleep(0.02)
-PY
-```
-
-Press each button once; you should see exactly one action per press, with no
-repeat until release.
-
-## 6. Safety and hot-swap
-
-- **Power the Cardputer Zero off** before connecting or disconnecting the EXT
-  header. M5Stack documents that Cap-interface modules must not be hot-swapped;
-  the header carries 5 V and the I²C bus.
-- Do not feed 5 V into SDA/SCL or into the MCP23017's I²C pins.
-- Do not power the panel from both the EXT header and USB while soldering; use
-  a bench supply or the device with the panel disconnected for first tests.
-- The AMS1117 can get warm at high input voltages; the panel current is tiny,
-  so a small SOT-223 part is fine. Keep it away from the battery.
-- Insulate the perfboard's underside from the device's top edge; a layer of
-  Kapton or hot glue over the solder joints is enough.
-
-## 7. Troubleshooting
-
-| Symptom | Likely cause |
-| --- | --- |
-| `i2cdetect` shows nothing at 0x20 | panel not powered; SDA/SCL swapped; A0–A2 not low; MCP in the wrong orientation; I²C not enabled; wrong bus |
-| 0x20 appears but no buttons | IODIR/GPPU not configured (the app does it; check the app log); switch common not connected to GND |
-| One button always pressed | switch pin shorted to GND or a solder bridge |
-| Buttons work but some are swapped | switch wired to the wrong GPA/GPB pin; compare with the table |
-| Random ghost presses | long unshielded cable, missing I²C pull-ups, or a loose J1; add the 10 kΩ pull-ups and shorten/twist the wires |
-| Panel disappears after a while | 3.3 V rail dropping; check the LDO/caps; the EXT 5VOUT may be off |
+See [print.md](print.md) and [assembly.md](assembly.md) for the full build.

@@ -129,6 +129,9 @@ KEY_BINDINGS: Mapping[str, Mapping[str, str]] = {
         "+": "zoom_in",
         "8": "preview",
         "p": "preview",
+        "o": "zoom_out",
+        "k": "zoom_in",
+        "l": "delete",
         "delete": "delete",
         "backspace": "delete",
         "up": "up",
@@ -143,6 +146,9 @@ KEY_BINDINGS: Mapping[str, Mapping[str, str]] = {
     "review": {
         "8": "preview",
         "p": "preview",
+        "o": "zoom_out",
+        "k": "zoom_in",
+        "l": "delete",
         "enter": "shutter",
         "space": "shutter",
         "delete": "delete",
@@ -180,6 +186,10 @@ KEY_BINDINGS: Mapping[str, Mapping[str, str]] = {
 
 # Panel bit order: MCP23017 GPA0..GPA7, then GPB0.  Bits 1..7 of port B are
 # spare and ignored.  All buttons are active low.
+# The mechanical case in this revision presses the built-in keyboard keys
+# through printed plungers; the optional MCP23017 panel is disabled.  Set this
+# to True only if you build the old I2C button panel.
+PANEL_ENABLED = False
 PANEL_BUS = 1
 PANEL_ADDRESS = 0x20
 PANEL_DEBOUNCE_SECONDS = 0.020

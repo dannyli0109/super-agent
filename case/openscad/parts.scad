@@ -4,7 +4,7 @@
 include <lib.scad>
 
 // ===========================================================================
-// 1. FRONT BODY - front plate, base, corner posts, grips, deck bosses
+// 1. FRONT BODY - front plate, base, corner posts, grips
 // ===========================================================================
 module front_body() {
     difference() {
@@ -28,11 +28,6 @@ module front_body() {
             grip_right();
             grip_left();
 
-            // control-deck bosses (M3 self-tapping)
-            for (sx = [-1, 1])
-                translate([sx * DECK_BOSS_X, DECK_BOSS_Y, 53.0])
-                    cube([8.0, 5.5, 6.0], center = true);
-
         }
 
         // clearance pocket for the device's bottom ports
@@ -52,9 +47,6 @@ module front_body() {
             cylinder(h = 0.5, d = 8.2, center = true);
 
         for (sx = [-1, 1]) {
-            // deck screws
-            translate([sx * DECK_BOSS_X, DECK_SCREW_Y, 49.8])
-                cylinder(h = 6.8, r = M3_PILOT / 2);
             // rear bezel screws
             for (pz = [POST_Z, POST_Z2])
                 translate([sx * POST_X, 17.0, pz])
@@ -152,7 +144,7 @@ module lens_ring() {
 }
 
 // ===========================================================================
-// 4. REAR BEZEL - clamps the device, exposes screen, keyboard, power switch
+// 4. REAR BEZEL - clamps the device, screen/keyboard openings, key-panel mount
 // ===========================================================================
 module rear_bezel() {
     difference() {
@@ -167,10 +159,6 @@ module rear_bezel() {
                     cube([43.8, 4.0, 23.5], center = true);
             }
 
-            // ribs for the control-deck hooks (outside the screen hood)
-            for (sx = [-1, 1])
-                translate([sx * 38.0, REAR_Y1 + 0.3, 55.0])
-                    cube([16.0, 0.7, 2.0], center = true);
         }
 
         // keyboard opening
@@ -185,6 +173,11 @@ module rear_bezel() {
         translate([(23.8 + 35.0) / 2, (REAR_Y0 + REAR_Y1) / 2, 47.5])
             cube([35.0 - 23.8, 4.0, 11.0], center = true);
 
+        // pilot holes for the mechanical key panel (M2 self-tapping)
+        for (p = KEY_SCREWS)
+            translate([p[0], (REAR_Y0 + REAR_Y1) / 2, p[1]])
+                cyl_y(0.9, REAR_Y0 - 0.2, REAR_Y1 + 0.2);
+
         // corner screws
         for (sx = [-1, 1], pz = [POST_Z, POST_Z2])
             translate([sx * POST_X, (REAR_Y0 + REAR_Y1) / 2, pz])
@@ -197,83 +190,67 @@ module rear_bezel() {
 }
 
 // ===========================================================================
-// 5. CONTROL DECK - camera function panel
+// 5. MECHANICAL KEY PANEL - printed plungers press the built-in keys
 // ===========================================================================
-module control_deck() {
+// The 9 caps sit over the keyboard keys listed in KEY_CAP_POS.  Each cap has
+// a head above the 2 mm panel, a flange under it (captive), and a stem down to
+// the keycap; trim the stem at assembly so it just touches the key at rest.
+module key_cap(icon = "") {
+    union() {
+        cyl_y(1.5, KEY_PANEL_Y0 - 2.4, KEY_PANEL_Y0 - 0.6);   // stem (trim)
+        cyl_y(KEY_CAP_FLANGE / 2, KEY_PANEL_Y0 - 0.6, KEY_PANEL_Y0); // flange
+        cyl_y(2.9, KEY_PANEL_Y0, KEY_PANEL_Y1);               // neck
+        cyl_y(KEY_CAP_HEAD / 2, KEY_PANEL_Y1, KEY_PANEL_Y1 + 3.0); // head
+        if (icon != "")
+            translate([0, KEY_PANEL_Y1 + 3.0, 0]) rotate([-90, 0, 0])
+                linear_extrude(height = 0.4) icon_2d(icon, KEY_CAP_HEAD);
+    }
+}
+
+module shutter_cap() {
     difference() {
-        union() {
-            difference() {
-                translate([0, (DECK_Y0 + DECK_Y1) / 2,
-                           (DECK_Z0 + DECK_Z1) / 2])
-                    rbox([2 * DECK_X, DECK_Y1 - DECK_Y0,
-                          DECK_Z1 - DECK_Z0], 3);
-                translate([0, (DECK_Y0 + DECK_Y1) / 2,
-                           (DECK_Z0 + DECK_Z1) / 2 - 0.5])
-                    rbox([2 * DECK_X - 2 * DECK_WALL,
-                          DECK_Y1 - DECK_Y0 - 2 * DECK_WALL,
-                          DECK_Z1 - DECK_Z0 - DECK_TOP - 1.0], 2);
-            }
+        cyl_y(KEY_SHUTTER_HEAD / 2, KEY_PANEL_Y1, KEY_PANEL_Y1 + 6.0);
+        cyl_y(3.05, KEY_PANEL_Y1 + 0.2, KEY_PANEL_Y1 + 4.0);   // snaps on plunger
+        translate([0, KEY_PANEL_Y1 + 6.0, 0]) rotate([-90, 0, 0])
+            linear_extrude(height = 0.6)
+                difference() { circle(d = 8.0); circle(d = 5.0); }  // ring recess
+    }
+}
 
-            // strap lugs
-            for (sx = [-1, 1])
-                translate([sx * (DECK_X + 3.0), 13.0, 60.5])
-                    cube([6.0, 9.0, 7.0], center = true);
-
-            // rear hook ears (outside the screen hood's footprint)
-            for (sx = [-1, 1]) {
-                translate([sx * 38.0, 28.15, 54.85])
-                    cube([16.0, 2.7, 6.3], center = true);
-                translate([sx * 38.0, 27.9, 53.3])
-                    cube([16.0, 3.2, 0.8], center = true);
-            }
+module key_panel() {
+    difference() {
+        translate([(KEY_PANEL_X0 + KEY_PANEL_X1) / 2,
+                   (KEY_PANEL_Y0 + KEY_PANEL_Y1) / 2,
+                   (KEY_PANEL_Z0 + KEY_PANEL_Z1) / 2])
+            rbox([KEY_PANEL_X1 - KEY_PANEL_X0, KEY_PANEL_Y1 - KEY_PANEL_Y0,
+                  KEY_PANEL_Z1 - KEY_PANEL_Z0], 0.8);
+        for (p = KEY_CAP_POS)
+            translate([p[0], (KEY_PANEL_Y0 + KEY_PANEL_Y1) / 2, p[1]])
+                cyl_y(KEY_CAP_HOLE / 2, KEY_PANEL_Y0 - 0.5, KEY_PANEL_Y1 + 0.5);
+        translate([KEY_SHUTTER_POS[0], (KEY_PANEL_Y0 + KEY_PANEL_Y1) / 2,
+                   KEY_SHUTTER_POS[1]])
+            cyl_y(KEY_CAP_HOLE / 2, KEY_PANEL_Y0 - 0.5, KEY_PANEL_Y1 + 0.5);
+        for (p = KEY_SCREWS) {
+            translate([p[0], (KEY_PANEL_Y0 + KEY_PANEL_Y1) / 2, p[1]])
+                cyl_y(1.1, KEY_PANEL_Y0 - 0.5, KEY_PANEL_Y1 + 0.5);
+            translate([p[0], KEY_PANEL_Y1, p[1]]) rotate([90, 0, 0])
+                cylinder(h = 1.2, d1 = 2.2, d2 = 4.4);          // countersink
         }
+    }
+}
 
-        // ---- open the bottom ----
-        translate([0, (DECK_Y0 + DECK_Y1) / 2, 57.0])
-            rbox([2 * DECK_X - 2 * DECK_WALL + 4,
-                  DECK_Y1 - DECK_Y0 - 2 * DECK_WALL + 4, 4.0], 2);
-
-        // ---- front notch for the lens housing ----
-        translate([0, -3.75, 60.0])
-            cube([2 * NECK_X, 9.0, 12.0], center = true);
-
-        // ---- button holes ----
-        for (p = [BTN_UP, BTN_DOWN, BTN_LEFT, BTN_RIGHT,
-                  BTN_PREVIEW, BTN_DELETE, BTN_SHUTTER,
-                  BTN_ZOOM_IN, BTN_ZOOM_OUT])
-            translate([p[0], p[1], DECK_Z1 - 2.0])
-                cylinder(h = 4.0, d = BUTTON_D);
-
-        // ---- deck mounting screws (through top plate to front-body boss) ----
-        for (sx = [-1, 1])
-            translate([sx * DECK_BOSS_X, DECK_SCREW_Y, 55.5])
-                cylinder(h = 13.0, d = 3.4);
-
-        // ---- strap holes ----
-        for (sx = [-1, 1])
-            translate([sx * (DECK_X + 3.0), 13.0, 60.5])
-                cyl_y(2.0, 8.4, 17.6);
+module key_caps_assembly() {
+    for (p = KEY_CAP_POS)
+        translate([p[0], 0, p[1]]) color([0.22, 0.22, 0.23])
+            key_cap(p[2]);
+    translate([KEY_SHUTTER_POS[0], 0, KEY_SHUTTER_POS[1]]) {
+        color([0.22, 0.22, 0.23]) key_cap();
+        color([0.72, 0.10, 0.09]) shutter_cap();
     }
 }
 
 // ===========================================================================
-// 6. DECK BOTTOM COVER (snap-in, carries the cable hole and foam pad)
-// ===========================================================================
-module deck_bottom() {
-    difference() {
-        union() {
-            translate([0, 11.0, 57.0])
-                rbox([92.0, 31.0, 2.0], 0.8);
-            translate([0, 11.0, 58.2])
-                rbox([91.1, 30.1, 1.6], 0.6);
-        }
-        translate([0, 10.0, 57.0])
-            cube([26.0, 12.0, 4.0], center = true);
-    }
-}
-
-// ===========================================================================
-// 7. SCREEN HOOD - friction-fit U-shaped sun shade
+// 6. SCREEN HOOD
 // ===========================================================================
 module screen_hood() {
     difference() {
@@ -288,22 +265,6 @@ module screen_hood() {
     }
 }
 
-// ===========================================================================
-// 8. BUTTON CAPS
-// ===========================================================================
-module cap_round(head_d, head_h = 2.2, neck_h = 3.2) {
-    difference() {
-        union() {
-            translate([0, 0, neck_h])
-                cylinder(h = head_h, d = head_d);
-            cylinder(h = neck_h + 0.1, d = 6.0);
-        }
-        translate([0, 0, -0.01])
-            cylinder(h = 2.6, d = 3.7);
-        translate([0, 0, neck_h - 0.4])
-            cylinder(h = 0.8, d = 6.6);
-    }
-}
 
 module icon_2d(icon, head_d) {
     s = head_d * 0.30;
@@ -330,36 +291,9 @@ module icon_2d(icon, head_d) {
     }
 }
 
-module cap_with_icon(head_d, icon) {
-    union() {
-        cap_round(head_d);
-        translate([0, 0, 5.4])
-            linear_extrude(height = 0.4) icon_2d(icon, head_d);
-    }
-}
-
-module button_caps() {
-    positions = [
-        [BTN_UP,      "up"],
-        [BTN_DOWN,    "down"],
-        [BTN_LEFT,    "left"],
-        [BTN_RIGHT,   "right"],
-        [BTN_PREVIEW, "play"],
-        [BTN_DELETE,  "delete"],
-        [BTN_SHUTTER, "ring"],
-        [BTN_ZOOM_IN, "plus"],
-        [BTN_ZOOM_OUT,"minus"],
-    ];
-    for (i = [0 : len(positions) - 1])
-        translate([positions[i][0][0], positions[i][0][1], 0])
-            if (positions[i][1] == "ring")
-                cap_with_icon(SHUTTER_HEAD, "ring");
-            else
-                cap_with_icon(CAP_HEAD, positions[i][1]);
-}
 
 // ===========================================================================
-// 9. FIT GAUGE - print first, checks thickness and corner radius
+// 7. FIT GAUGE - print first, checks thickness and corner radius
 // ===========================================================================
 module fit_gauge() {
     difference() {
@@ -377,61 +311,38 @@ module fit_gauge() {
     }
 }
 
-// ===========================================================================
-// 8b. SHUTTER BEZEL (separate, printed flat, glued around the shutter)
-// ===========================================================================
-module shutter_bezel() {
-    difference() {
-        cylinder(h = 1.2, d = SHUTTER_HEAD + 4.0);
-        translate([0, 0, -0.1]) cylinder(h = 1.4, d = SHUTTER_HEAD + 0.6);
-        translate([0, 0, 0.8]) cylinder(h = 0.6, d = SHUTTER_HEAD + 5.2);
-    }
-}
 
 // ===========================================================================
 // PRINT ORIENTATION WRAPPERS
 // ===========================================================================
-// front_body and deck_bottom print in design orientation (base / flat face on
-// the bed).  The others are rotated so their flattest face is on the bed.
 // Every print STL has its lowest point at z = 0.
 module print_front_body()   { translate([0, 0, 9])  front_body(); }
 module print_rear_bezel()   { translate([0, 0, -23.1]) rotate([90, 0, 0]) rear_bezel(); }
-module print_deck()         { translate([0, 0, 68])   rotate([180, 0, 0]) control_deck(); }
-module print_deck_bottom()  { translate([0, 0, -56])  deck_bottom(); }
+module print_key_panel()    { translate([0, 0, -KEY_PANEL_Y0]) rotate([90, 0, 0]) key_panel(); }
+module print_key_caps() {
+    icons = ["up", "left", "down", "right", "minus", "play", "plus", "delete"];
+    for (i = [0 : len(icons) - 1])
+        translate([-36 + i * 9, 0, -23.7]) rotate([90, 0, 0])
+            key_cap(icons[i]);
+    translate([36, 0, -23.7]) rotate([90, 0, 0]) key_cap();   // shutter plunger
+}
+module print_shutter_cap()  { translate([0, 0, -KEY_PANEL_Y1]) rotate([90, 0, 0]) shutter_cap(); }
 module print_lens_housing() { translate([0, 0, 11])   rotate([90, 0, 0]) lens_housing(); }
 module print_lens_ring()    { translate([0, 0, 11])   rotate([90, 0, 0]) lens_ring(); }
 module print_hood()         { translate([0, 0, -26.1]) rotate([90, 0, 0]) screen_hood(); }
-module print_buttons()      { button_caps(); }
-module print_shutter_bezel(){ shutter_bezel(); }
 module print_fit_gauge()    { fit_gauge(); }
 
 // ===========================================================================
 // ASSEMBLY
 // ===========================================================================
-module button_caps_assembly() {
-    p = [
-        [BTN_UP, "up", false], [BTN_DOWN, "down", false],
-        [BTN_LEFT, "left", false], [BTN_RIGHT, "right", false],
-        [BTN_PREVIEW, "play", false], [BTN_DELETE, "delete", false],
-        [BTN_SHUTTER, "ring", true],
-        [BTN_ZOOM_IN, "plus", false], [BTN_ZOOM_OUT, "minus", false],
-    ];
-    for (i = [0 : len(p) - 1])
-        translate([p[i][0][0], p[i][0][1], 64.8])
-            color(p[i][2] ? [0.72, 0.10, 0.09] : [0.22, 0.22, 0.23])
-                if (p[i][2]) cap_with_icon(SHUTTER_HEAD, "ring");
-                else cap_with_icon(CAP_HEAD, p[i][1]);
-}
-
 module assembly() {
     color([0.10, 0.10, 0.11]) front_body();
     color([0.07, 0.07, 0.08]) lens_housing();
     color([0.78, 0.79, 0.81]) lens_ring();
     color([0.10, 0.10, 0.11]) rear_bezel();
-    color([0.70, 0.71, 0.73]) control_deck();
-    color([0.16, 0.16, 0.17]) deck_bottom();
+    color([0.16, 0.16, 0.17]) key_panel();
+    key_caps_assembly();
     color([0.08, 0.08, 0.09]) screen_hood();
-    button_caps_assembly();
     device_proxy();
 }
 
@@ -440,18 +351,16 @@ module assembly_no_hood() {
     color([0.07, 0.07, 0.08]) lens_housing();
     color([0.78, 0.79, 0.81]) lens_ring();
     color([0.10, 0.10, 0.11]) rear_bezel();
-    color([0.70, 0.71, 0.73]) control_deck();
-    color([0.16, 0.16, 0.17]) deck_bottom();
-    button_caps_assembly();
+    color([0.16, 0.16, 0.17]) key_panel();
+    key_caps_assembly();
     device_proxy();
 }
 
 module controls_preview() {
-    color([0.70, 0.71, 0.73]) control_deck();
-    color([0.16, 0.16, 0.17]) deck_bottom();
-    color([0.07, 0.07, 0.08]) lens_housing();
-    color([0.78, 0.79, 0.81]) lens_ring();
-    button_caps_assembly();
+    color([0.10, 0.10, 0.11]) rear_bezel();
+    color([0.16, 0.16, 0.17]) key_panel();
+    key_caps_assembly();
+    device_proxy();
 }
 
 module exploded() {
@@ -459,8 +368,8 @@ module exploded() {
     color([0.07, 0.07, 0.08]) translate([0, -50, 0]) lens_housing();
     color([0.78, 0.79, 0.81]) translate([0, -78, 0]) lens_ring();
     color([0.10, 0.10, 0.11]) translate([0, 55, 0]) rear_bezel();
+    color([0.16, 0.16, 0.17]) translate([0, 80, 0]) key_panel();
+    translate([0, 80, 0]) key_caps_assembly();
     color([0.08, 0.08, 0.09]) translate([0, 88, 12]) screen_hood();
-    color([0.70, 0.71, 0.73]) translate([0, 0, 55]) control_deck();
-    color([0.16, 0.16, 0.17]) translate([0, 0, 40]) deck_bottom();
-    translate([0, 0, 85]) button_caps_assembly();
+    device_proxy();
 }

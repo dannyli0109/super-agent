@@ -231,7 +231,9 @@ def open_camera(force_mock: bool = False) -> Tuple[camera_mod.CameraSource, List
 
 
 def open_panel() -> Tuple[Optional[input_mod.Panel], List[str]]:
-    """Try to open the MCP23017 panel; keyboard-only when absent."""
+    """Try to open the optional MCP23017 panel; keyboard-only when absent."""
+    if not config.PANEL_ENABLED:
+        return None, []
     try:
         panel = input_mod.Panel.open()
     except input_mod.PanelUnavailable as exc:

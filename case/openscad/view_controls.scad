@@ -1,2 +1,2 @@
 include <parts.scad>
-controls_preview();
+rotate([0,0,180]) controls_preview();

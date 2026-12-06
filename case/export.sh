@@ -25,12 +25,11 @@ export_part() {
 echo "Exporting CardCam Zero print STLs to $OUT"
 export_part front_print          01_front_body
 export_part rear_print           02_rear_bezel
-export_part deck_print           03_control_deck
-export_part deck_bottom_print    04_deck_bottom
-export_part lens_housing_print   05_lens_housing
-export_part lens_ring_print      06_lens_ring
-export_part shutter_bezel_print  07_shutter_bezel
-export_part buttons_print        08_button_caps
-export_part hood_print           09_screen_hood
-export_part gauge_print          10_fit_gauge
+export_part key_panel_print      03_key_panel
+export_part key_caps_print       04_key_caps
+export_part shutter_cap_print    05_shutter_cap
+export_part lens_housing_print   06_lens_housing
+export_part lens_ring_print      07_lens_ring
+export_part hood_print           08_screen_hood
+export_part gauge_print          09_fit_gauge
 echo "Done. Validate with: python3 case/validate.py $OUT"

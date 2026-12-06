@@ -193,3 +193,34 @@ module device_proxy() {
             cube([78, 0.4, 24], center = true);
 }
 
+
+
+// ===========================================================================
+// MECHANICAL KEY PANEL (rear) - printed plungers press the built-in keys.
+// The app maps: space=shutter, W/A/S/D=d-pad, O=zoom out, K=zoom in,
+// P=preview, L=delete.  The panel sits on the rear bezel over the lower
+// keyboard; the number row stays visible.
+// ===========================================================================
+KEY_PANEL_X0 = -36.0;
+KEY_PANEL_X1 =  42.0;
+KEY_PANEL_Z0 =   0.0;
+KEY_PANEL_Z1 =  26.0;
+KEY_PANEL_Y0 =  26.1;   // rear bezel outer face
+KEY_PANEL_Y1 =  28.1;   // panel outer face (2 mm plate)
+KEY_SCREWS   =  [[-33.0, 0.75], [41.0, 12.0]];   // M2 x 5, panel -> bezel
+KEY_CAP_HOLE =   6.2;
+KEY_CAP_HEAD =   6.0;
+KEY_CAP_FLANGE = 6.5;
+KEY_SHUTTER_HEAD = 13.0;
+// x, z, icon, app action
+KEY_CAP_POS = [
+    [-22.5, 23.0, "up",    "up"],
+    [-30.0, 16.5, "left",  "left"],
+    [-22.5, 16.5, "down",  "down"],
+    [-15.0, 16.5, "right", "right"],
+    [ 30.0, 23.0, "minus", "zoom out (o)"],
+    [ 37.5, 23.0, "play",  "preview (p)"],
+    [ 22.5, 16.5, "plus",  "zoom in (k)"],
+    [ 30.0, 16.5, "delete","delete (l)"],
+];
+KEY_SHUTTER_POS = [37.5, 3.5];   // space key

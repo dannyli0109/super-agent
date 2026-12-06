@@ -12,7 +12,7 @@ import numpy as np
 import trimesh
 
 BED = (256.0, 256.0, 260.0)
-EXPECTED = 10
+EXPECTED = 9
 
 
 def main() -> int:

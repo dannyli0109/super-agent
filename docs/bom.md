@@ -1,91 +1,80 @@
 # Bill of materials
 
-Prices are omitted on purpose; they change by region and vendor. The links are
-starting points, not endorsements.
+CardCam Zero v0.2 is deliberately **electronics-free**: the case's nine
+buttons are printed plungers that press the Cardputer Zero's built-in keys.
+There is no MCP23017, PCB, header, wire, switch, regulator or soldering.
 
-## 1. The computer and printer
+Everything below is for one camera. Prices are not included; sources are
+examples.
 
-| Qty | Part | Notes |
-| --- | --- | --- |
-| 1 | **M5Stack Cardputer Zero** (C154 / C154-V1) | The full version with the IMX219 camera, 32 GB microSD, 1750 mAh battery and 46-key keyboard. The Lite version has no camera and cannot use this design as a camera. |
-| 1 | **Bambu Lab X2D** | 256 × 256 × 260 mm build volume; 0.4 mm nozzle. |
-| 1 | microSD card | The standard Cardputer Zero includes 32 GB; the Lite needs one. The app runs from the device's OS card. |
+## Device and printer
 
-References: <https://docs.m5stack.com/en/CardputerZero> ·
-<https://bambulab.com/en/x2d>
+| Item | Qty | Notes |
+|---|---|---|
+| M5Stack Cardputer Zero (C154) | 1 | with the IMX219 8 MP camera |
+| Bambu Lab X2D | 1 | 256 × 256 × 260 mm build volume |
+| microSD card | 1 | FAT32/exFAT; photos are stored on it |
+| USB-C power supply / cable | 1 | charge and development; the bottom ports are covered by the base, the left side is open |
 
-## 2. Filament
+Product docs: <https://docs.m5stack.com/en/CardputerZero> ·
+printer: <https://bambulab.com/en/x2d>.
 
-| Qty | Part | Notes |
-| --- | --- | --- |
-| ~100 g | PLA Matte / PLA+ or PETG, **black** | front body, rear bezel, lens housing, hood, deck bottom, caps, gauge; include supports/brim |
-| ~25 g | PLA Matte / PLA+ or PETG, **warm silver / light grey** | control deck, lens ring, shutter bezel |
-| ~5 g | PLA, **red** | shutter cap (or paint a black cap) |
+## Printed parts
 
-1.75 mm. The X2D can print two colours in one job; see
-[print.md](print.md#3-plates-and-colours).
+Nine STLs, all generated from `case/openscad/parts.scad` and validated to be
+watertight, flat on z = 0 and within the X2D bed:
 
-## 3. Control panel electronics
+| STL | Part | Material |
+|---|---|---|
+| `01_front_body.stl` | front shell, base, grip, posts | black PETG/PLA |
+| `02_rear_bezel.stl` | rear bezel, screen frame, panel mount | black PETG/PLA |
+| `03_key_panel.stl` | mechanical key panel, 2 mm | black PETG/PLA |
+| `04_key_caps.stl` | 8 normal caps + 1 shutter plunger | black/dark grey |
+| `05_shutter_cap.stl` | 13 mm red shutter cap | red PETG/PLA |
+| `06_lens_housing.stl` | lens barrel | black |
+| `07_lens_ring.stl` | lens trim ring | silver/grey |
+| `08_screen_hood.stl` | friction-fit sun hood | black |
+| `09_fit_gauge.stl` | first-print fit gauge | any scrap |
 
-| Qty | Part | Notes |
-| --- | --- | --- |
-| 1 | **MCP23017** I²C expander, DIP-28 (`MCP23017-E/SP`) + 28-pin DIP socket | 3.3 V; A0–A2 to GND → address 0x20. A ready-made 3.3 V MCP23017 breakout works too, if its I²C pull-ups go to 3.3 V. |
-| 1 | **AMS1117-3.3** LDO, SOT-223 | The EXT header has 5 V but no 3.3 V. Input from 5VOUT (pin 6). |
-| 2 | 10 kΩ resistors | I²C pull-ups to 3.3 V (skip if the expander board already has them). |
-| 1 | 10 kΩ resistor | RESET pull-up to 3.3 V. |
-| 2 | 10 µF capacitors, ≥ 10 V | LDO input/output. |
-| 2 | 100 nF capacitors | LDO and MCP23017 decoupling. |
-| 9 | **6 × 6 × 5 mm through-hole tactile switches** | 3.5 mm round actuator; the printed caps have 3.7 mm sockets. |
-| 1 | 4-pin 2.54 mm female header (or 4 × Dupont sockets) | Plugs onto EXT pins 4 / 6 / 8 / 10; order GND, 5V, SDA, SCL. |
-| 1 | 86 × 24 mm piece of 2.54 mm perfboard | Cut from a 10 × 15 cm board; see [panel.md](panel.md). |
-| — | 30 AWG wire / solder | For the point-to-point panel build. |
-| 1 | `smbus2` Python package | `pip install smbus2` in the app venv; the panel reader is optional at runtime. |
+Filament estimate: **~65 g** total (body/panel/caps ~55–60 g; red shutter
+~2 g; silver ring ~2 g), plus supports/brim. See [print.md](print.md).
 
-Reference pinout: <https://docs.m5stack.com/en/CardputerZero#pinmap>
+## Fasteners and finishing
 
-> **Do not** take 5 V to the MCP23017's I²C pins or to the CM0. The expander
-> and the I²C pull-ups must be 3.3 V. The EXT 5VOUT is only the LDO input.
+| Item | Qty | Notes |
+|---|---|---|
+| M2.5 × 8 mm button-head screw | 4 | rear bezel into the front-body posts |
+| M2 × 5 mm self-tapping screw | 2 | key panel into the rear bezel's pilot holes |
+| 1/4-20 heat-set insert, 6.4 × 8 mm | 1 | tripod boss in the base |
+| 1–2 mm foam pad | 2 | device cushion (base/rear), optional |
+| CA glue or 2-part epoxy | small | lens ring and lens housing only |
+| Craft knife / flush cutters | 1 | trim the key-cap stems |
+| 2 mm and 1.5 mm hex keys | 1 each | M2.5 / M2 screws |
+| Calipers | 1 | device/gauge checks |
 
-## 4. Mechanical hardware
+The **only** things that touch the device are the four M2.5 screws, the foam
+and the printed caps on the keys. No electrical connection is made; the EXT
+header is not used by this build.
 
-| Qty | Part | Notes |
-| --- | --- | --- |
-| 1 | **1/4-20 UNC heat-set insert**, 6.4 mm OD × 8 mm long | Tripod socket, installed from the bottom of the base. |
-| 2 | **M3 × 16 mm** self-tapping / thread-forming screws | Control deck into the front-body bosses. Pan or button head. |
-| 4 | **M2.5 × 8 mm** self-tapping / thread-forming screws | Rear bezel into the four corner posts. |
-| 4 | M2.5 washers (optional) | Under the bezel screw heads if the counterbores are deep. |
-| 1 sheet | **1 mm closed-cell foam** (EVA/neoprene) | Four ~10 × 10 mm pads: device back, rear bezel lip, deck/PCB pad, base. |
-| 1 | CA glue / epoxy | Lens housing to the front plate; lens ring; optional shutter bezel. |
-| — | Masking tape / hot glue | Screen-hood friction fit if it feels loose. |
+## Tools
 
-No screws go into the device and no holes are drilled in it. The device is
-clamped between the printed front plate and the rear bezel.
+- 3D printer with a 0.4 mm nozzle (0.6 mm works; adjust the caps' stems).
+- Hex keys, craft knife, glue, calipers.
+- A phone camera is handy for checking the key-cap alignment before trimming.
+- Optional: a 1/4-20 tripod; a USB-C cable for charging (left side open).
 
-## 5. Tools
+## Not needed (v0.1 leftovers)
 
-- 2.0 mm and 2.5 mm drill bits (hand reaming of pilot holes), 2.5 mm hex key,
-  small Phillips / hex drivers for the screws;
-- soldering iron, solder, flush cutters, multimeter;
-- heat-set insert tip or a flat soldering tip for the 1/4-20 insert;
-- tweezers, CA glue, isopropyl alcohol;
-- a computer with Bambu Studio and (optionally) OpenSCAD 2021+.
+The previous revision used an MCP23017, an AMS1117-3.3, pull-up resistors,
+decoupling capacitors, nine 6 × 6 × 5 mm tactile switches, an 86 × 24 mm
+perfboard, a 4-pin header and four wires. **None of that is part of this
+build**, and the app's optional I²C panel code is disabled
+(`PANEL_ENABLED = False`). If you deliberately build the old panel, see the
+git history; the case in this repository does not provide a bay for it.
 
-## 6. Substitutions and notes
+## Cost/lead-time notes
 
-- **MCP23017 module instead of a bare chip**: verify it is happy at 3.3 V and
-  that its SDA/SCL pull-ups go to 3.3 V, not 5 V. Many modules include a 5 V
-  regulator and 5 V pull-ups; in that case power the module from 5VOUT and add
-  a 3.3 V level shifter, or remove/relocate the pull-ups. The bare-chip build
-  in [panel.md](panel.md) avoids this ambiguity.
-- **MCP23017 vs PCF8574**: one MCP23017 has 16 I/O, enough for all nine buttons
-  plus spares. Two PCF8574s would also work but need two addresses and two
-  chips.
-- **Switches**: 6 × 6 × 5 mm is the common through-hole size. Taller switches
-  will not fit the 12 mm deck; shorter ones need a thicker cap stem.
-- **Tripod insert**: if your insert is 10 mm long, use a 6 mm spacer or trim
-  it; the base is 9 mm thick and the insert is installed from the bottom.
-- **Filament**: PETG is tougher for the deck hooks and the grip; PLA is
-  stiffer and easier to print. Both work. Do not use a brittle silk PLA for
-  the thin rear-bezel frame.
-- **SD card**: the app and photos can live on the device's microSD. A 32 GB
-  card is plenty; the app itself is a few MB.
+- The printed parts are the long pole (~8–12 h on a 0.4 mm X2D, depending on
+  infill and supports).
+- The fit gauge is 4 mm tall and prints in minutes; do it first.
+- M2/M2.5 screws and the 1/4-20 insert are standard camera/hobby parts.

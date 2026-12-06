@@ -9,8 +9,8 @@ Fuji-red accent.
 The software runs in two ways:
 
 * **On the device** – Raspberry Pi OS (aarch64 Bookworm or later), picamera2 /
-  IMX219, the 320×170 ST7789 panel, the built-in USB keyboard and the optional
-  MCP23017 control panel on I²C bus 1.
+  IMX219, the 320×170 ST7789 panel and the built-in keyboard. The printable
+  case's mechanical key panel presses those keys; no I²C panel is used.
 * **Headless / desktop** – a clearly marked `MockCamera` synthetic alpine-lake
   scene plus a deterministic screenshot demo. No camera, I²C bus, display or
   network is required for tests or screenshots.
@@ -37,8 +37,9 @@ The software runs in two ways:
   `.trash`, advances to the next photo.
 - **Film picker** – eight recipes, direct number selection, live sidebar
   preview, LUTs cached lazily.
-- **Keyboard + optional panel** – keyboard works by default; an MCP23017
-  panel at `0x20` is auto-detected, debounced and used when present.
+- **Keyboard / mechanical key panel** – the built-in keyboard is the input;
+  the case's printed panel presses space / W / A / S / D / O / K / P / L.
+  The optional MCP23017 driver is disabled (`PANEL_ENABLED = False`).
 - **Battery** – sysfs percentage when available, 76% fallback.
 - **Graceful degradation** – picamera2, smbus2, pygame and sysfs are all
   optional at import/run time; failures are reported and the UI stays alive.
@@ -92,7 +93,6 @@ sudo apt install -y python3-venv python3-numpy python3-pil python3-pygame \
 cd app
 python3 -m venv --system-site-packages .venv
 . .venv/bin/activate
-python3 -m pip install smbus2          # optional: control panel only
 python3 -m cardcam --fullscreen        # or: python3 run.py --fullscreen
 ```
 
@@ -101,10 +101,10 @@ Notes:
 - `picamera2` is intentionally not in `requirements.txt`; install it with apt
   so it matches libcamera. The app imports it lazily and explicitly falls back
   to the mock camera with a clear message if it is absent or the sensor fails.
-- `smbus2` is only needed for the physical control panel. Without it (or
-  without a panel), the app prints a keyboard-only message and keeps running.
-- No root is needed at runtime. The user must be able to read `/dev/i2c-1`
-  (usually membership in the `i2c` group) and access the camera.
+- No `smbus2` or I²C is needed for the mechanical case. The optional
+  MCP23017 driver (for the old panel) is kept but disabled with
+  `PANEL_ENABLED = False`; the app never opens `/dev/i2c-1` in this build.
+- No root is needed at runtime. The user must be able to access the camera.
 - Photos default to `~/Pictures/CardCam`; override with `CARDCAM_PHOTOS` or
   `--photos DIR`.
 - Test the camera independently with `libcamera-hello --list-cameras` and
@@ -122,10 +122,10 @@ Notes:
 | Keys | Action |
 | --- | --- |
 | `6`, `Enter`, `Space` | Shutter / capture (also to return from review) |
-| `5`, `-` | Zoom out |
-| `7`, `=`, `+` | Zoom in |
+| `5`, `-`, `O` | Zoom out |
+| `7`, `=`, `+`, `K` | Zoom in |
 | `8`, `P` | Review last photo / return to live from review |
-| `Delete`, `Backspace` | Delete (review) / enter review (live) |
+| `Delete`, `Backspace`, `L` | Delete (review) / enter review (live) |
 | Arrow keys, `WASD` | D-pad: live = previous/next film + exposure; review = previous/next photo |
 | `Esc` | Back / cancel |
 | `G` | Toggle rule-of-thirds grid |
@@ -145,40 +145,29 @@ select immediately. This is the only place the requested key list is
 ambiguous; everything else follows it literally.
 
 Live D-pad mapping: left/right cycle to the previous/next film look and show
-the film toast; up/down change EV. Zoom is only on `5`/`7` (and the panel's
-dedicated zoom buttons). In review, left/up go older and right/down go newer.
-The panel has no dedicated film keys, so its left/right buttons deliberately
-cycle films rather than duplicating zoom.
+the film toast; up/down change EV. In review, left/up go older and right/down
+go newer. The mechanical panel has no extra film keys, so its D-pad left/right
+deliberately cycles films; zoom uses the O/K keys.
 
-### MCP23017 control panel
+### Mechanical key panel (the printable case)
 
-Panel defaults: I²C bus **1**, address **0x20** (A0–A2 low), active-low
-buttons, internal 100 kΩ pull-ups enabled. All pins are configured as inputs.
-The reader ignores GPB1–GPB7 (spares), debounces each press with a 20 ms
-stable-state window and emits exactly one action per press edge.
+The v0.2 case has nine printed caps that press the Cardputer's own keys;
+there is no MCP23017, PCB, wire or firmware change. The app needs no I²C and
+opens no `/dev/i2c-1` (`PANEL_ENABLED = False`).
 
-| MCP pin | Action |
-| --- | --- |
-| GPA0 | Shutter |
-| GPA1 | Zoom in |
-| GPA2 | Zoom out |
-| GPA3 | Preview / review |
-| GPA4 | Delete |
-| GPA5 | Up |
-| GPA6 | Down |
-| GPA7 | Left (previous film) |
-| GPB0 | Right (next film) |
-| GPB1–GPB7 | Spare, ignored |
+| Physical control | Built-in key | App action |
+| --- | --- | --- |
+| Shutter (red cap) | `space` | shutter / capture |
+| D-pad | `W` / `A` / `S` / `D` | up/left/down/right |
+| Zoom − / + | `O` / `K` | zoom out / in |
+| Preview | `P` | review / return |
+| Delete | `L` | delete |
 
-Wire each button between the GPA/GPB pin and GND; the expander's internal
-pull-ups are enabled by the app. The panel takes 3.3 V (and 5 V where the
-board requires it) from the EXT header and shares bus 1 SDA/SCL. Enable I²C
-with `sudo raspi-config nonint do_i2c 0`, add your user to the `i2c` group,
-and confirm the chip is visible with `i2cdetect -y 1` (expect `20`).
-
-The app calls `Panel.open()` at startup. If `smbus2` is missing, `/dev/i2c-1`
-cannot be opened, or nothing answers at `0x20`, it logs a clear one-line
-reason and continues with keyboard-only input. No panel is required.
+The caps are captive plungers with a stem trimmed to just touch the key at
+rest; the key's own spring returns both. See the repository's
+`docs/panel.md` for the key map, cap geometry, trimming and test procedure.
+The optional `Panel` class in `cardcam/input.py` is kept for the previous
+revision's hardware and is covered by tests, but this case never enables it.
 
 ---
 
@@ -191,7 +180,7 @@ copied or extracted Fujifilm LUTs and not colour-managed replicas of any
 specific stock. "Provia", "Velvia", "Astia", "Classic Chrome",
 "Classic Negative", "Acros", "Eterna" and "Nostalgic Neg" are used only to
 describe the visual intent; Fujifilm's trademarks remain Fujifilm's. Expect
-to tune them to your panel, lens and taste.
+to tune them to your key panel, lens and taste.
 
 ### Recipe pipeline
 
@@ -337,8 +326,8 @@ python3 -m pytest -q
 - `test_ui.py` – 320×170 geometry, grid, toast/flash, film picker, review,
   red delete bar, battery icon, font fallback.
 - `test_input.py` – key normalization/mapping, Alt film shortcuts, scripted
-  input, MCP23017 configuration, active-low decoding, 20 ms debounce, spares,
-  I²C failure and missing-smubus2 messaging.
+  input, and the optional (disabled) MCP23017 driver: configuration,
+  active-low decoding, 20 ms debounce, spares and I²C failure messaging.
 - `test_imaging.py` – RGB/PIL conversion, cover/contain/zoom crops, exposure,
   formatting, battery sysfs/fallback, MockCamera shapes/determinism/motion,
   clearly labelled mock fallback.
@@ -359,7 +348,7 @@ app/
     config.py         paths, geometry, palette, key/panel maps
     films.py          film recipes + 33³ LUT pipeline + colour chart
     imaging.py        RGB/PIL, crops/zoom, EV, EXIF JPEG, battery
-    input.py          Action, key mapping, Panel (MCP23017), ScriptedInput
+    input.py          Action, key mapping, optional Panel (disabled), ScriptedInput
     state.py          pure LIVE/REVIEW/CONFIRM_DELETE reducer + effects
     render.py         pure-PIL 320×170 UI
     storage.py        PhotoStore, EXIF metadata, trash
@@ -386,12 +375,12 @@ These are the things a human should verify on a real Cardputer Zero:
 2. **Exposure** – verify libcamera's `ExposureValue` range/units and whether
    ±2 EV is the right UI range with this sensor; autofocus/exposure lock is
    not implemented (IMX219 is fixed-focus, AE/AWB remain automatic).
-3. **Panel wiring** – verify active-low buttons, internal pull-ups, `0x20`
-   address straps, bus 1 and the 20 ms debounce feel on hardware. GPB1–7 are
-   intentionally ignored.
+3. **Mechanical key panel** – trim each cap's stem so it just touches its key;
+   verify the key travel, that no key is held down at rest, and that the panel
+   seats without rocking. There is no I²C or electrical wiring in this build.
 4. **Display** – verify SDL2/fullscreen fills the 320×170 ST7789 without
    cropping, and that the 3× nearest scaling looks acceptable in window mode.
-   The UI assumes sRGB; the physical panel may need gamma/brightness tuning.
+   The UI assumes sRGB; the physical display may need gamma/brightness tuning.
 5. **Keyboard** – verify pygame receives the Cardputer's matrix keyboard under
    the chosen X/Wayland/kiosk setup and that its key names match the mapping
    (especially Delete and the number row).

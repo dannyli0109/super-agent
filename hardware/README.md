@@ -1,13 +1,14 @@
-# Hardware: control panel
+# Hardware: mechanical key panel
 
-- `panel-wiring.png` — MCP23017 wiring diagram and control-panel pin map.
-- `draw_panel.py` — deterministic generator for the diagram (Pillow).
+- `keymap.png` — the rear key-panel layout, the nine caps, the built-in keys
+  and the app aliases. A schematic, not a photograph.
+- `draw_keymap.py` — deterministic Pillow generator for the PNG.
 
-The authoritative connection tables, the perfboard layout, the app
-configuration and the troubleshooting steps are in
-[../docs/panel.md](../docs/panel.md).
+The v0.2 case has **no electronics**. The caps press the Cardputer Zero's own
+keyboard keys; the app maps them. See [../docs/panel.md](../docs/panel.md) for
+the key map, cap geometry, stem trimming and test procedure, and
+[../docs/assembly.md](../docs/assembly.md) for the build.
 
-The panel plugs onto EXT header pins **4 / 6 / 8 / 10** (GND, 5VOUT,
-I²C1 SDA G2, I²C1 SCL G3) and needs a 3.3 V regulator: the EXT header has no
-3.3 V pin. Power the Cardputer Zero off before connecting or disconnecting the
-panel.
+```bash
+python3 hardware/draw_keymap.py    # rewrites hardware/keymap.png
+```
