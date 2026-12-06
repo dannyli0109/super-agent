@@ -20,7 +20,7 @@ CardCam Zero 把 M5Stack Cardputer Zero（IMX219 摄像头）变成一台可 3D 
 - 快门 = 空格键；方向键 = W/A/S/D；变焦 −/+ = O/K；预览 = P；删除 = L
 - 9 个打印 STL：前壳、后盖、按键面板、按键、快门帽、镜头筒、镜头圈、遮光罩、试配规
 - Bambu Lab X2D 打印；PETG/PLA；4 × M2.5 + 2 × M2 螺丝、1/4-20 三脚架螺母
-- 带 8 种富士风格原始滤镜的 CardCam 应用；79 项测试、可复现截图和 headless demo
+- 带 8 种富士风格原始滤镜的 CardCam 应用；80 项测试、可复现截图和 headless demo
 
 ## What is in this repository
 
@@ -81,7 +81,7 @@ adds:
 ```bash
 cd app
 python3 -m pip install -r requirements.txt
-python3 -m pytest -q                      # 79 tests, no hardware needed
+python3 -m pytest -q                      # 80 tests, no hardware needed
 python3 -m cardcam --demo --out /tmp/cardcam-demo   # deterministic screenshots
 python3 run.py                            # mock camera + window on a desktop
 python3 run.py --camera picamera2         # on the Cardputer Zero
@@ -143,7 +143,7 @@ for sources and notes.
 
 ## Verification and status
 
-- **App**: 79 tests pass (`pytest -q`); the headless demo produces the nine
+- **App**: 80 tests pass (`pytest -q`); the headless demo produces the nine
   committed screenshots byte-for-byte; the film LUTs are deterministic.
 - **Case**: all 9 STLs are watertight, have positive volume, their lowest
   point is z = 0 and they fit the X2D bed (`python3 case/validate.py`).

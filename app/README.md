@@ -54,7 +54,7 @@ interactive desktop window you also need pygame.
 ```bash
 cd app
 python3 -m pip install -r requirements.txt     # numpy, Pillow, pygame
-python3 -m pytest -q                           # 79 tests, ~2 s
+python3 -m pytest -q                           # 80 tests, ~2 s
 python3 -m cardcam --demo --out screenshots    # fully headless demo
 python3 run.py --demo                          # same, convenience launcher
 python3 run.py --mock                          # interactive window, mock camera
@@ -314,7 +314,7 @@ cd app
 python3 -m pytest -q
 ```
 
-79 tests covering:
+80 tests covering:
 
 - `test_films.py` – LUT shape/range/finiteness, interpolation, saturation
   ordering, neutral Acros, tone monotonicity, gamut, golden chart, grain

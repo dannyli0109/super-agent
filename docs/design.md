@@ -123,7 +123,7 @@ The fit gauge is the first print: 23.7 mm thickness, 4.2 mm corner radius,
 
 - **STLs**: all 9 are watertight, positive volume, lowest point z = 0 and fit
   the 256 × 256 × 260 mm bed (`python3 case/validate.py`).
-- **App**: 79 tests pass; the headless demo writes the 9 committed screenshots
+- **App**: 80 tests pass; the headless demo writes the 9 committed screenshots
   byte-for-byte; the film LUTs are deterministic.
 - **Renders**: `case/renders/` are generated from the OpenSCAD source by
   `case/render.sh`; the screen UI is a real app screenshot perspective-mapped

@@ -68,6 +68,27 @@ def test_shutter_zoom_preview_and_delete_keys() -> None:
     assert input_mod.key_to_action("backspace") is Action.DELETE
 
 
+def test_mechanical_key_panel_aliases() -> None:
+    """The printable key panel presses these keys; pin the aliases it relies on."""
+    assert input_mod.key_to_action("space") is Action.SHUTTER
+    assert input_mod.key_to_action("o") is Action.ZOOM_OUT
+    assert input_mod.key_to_action("k") is Action.ZOOM_IN
+    assert input_mod.key_to_action("l") is Action.DELETE
+    assert input_mod.key_to_action("p") is Action.PREVIEW
+    for key, action in (
+        ("w", Action.UP),
+        ("a", Action.LEFT),
+        ("s", Action.DOWN),
+        ("d", Action.RIGHT),
+    ):
+        assert input_mod.key_to_action(key) is action
+    # The panel's delete/zoom/preview keys also work in review mode.
+    assert input_mod.key_to_action("l", "review") is Action.DELETE
+    assert input_mod.key_to_action("o", "review") is Action.ZOOM_OUT
+    assert input_mod.key_to_action("k", "review") is Action.ZOOM_IN
+    assert input_mod.key_to_action("p", "review") is Action.PREVIEW
+
+
 def test_dpad_wasd_arrows_and_global_keys() -> None:
     for key, action in (
         ("up", Action.UP),
