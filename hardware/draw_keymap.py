@@ -52,7 +52,7 @@ for row_i, z in enumerate([34.0, 23.0, 16.5, 10.0, 3.5]):
     for c in range(11):
         x = -37.5 + c * 7.5
         fill = (52, 54, 58)
-        if (x, z) in [(-22.5, 23.0), (-30.0, 16.5), (-22.5, 16.5), (-15.0, 16.5),
+        if (x, z) in [(-22.5, 23.0), (-30.0, 16.5), (-22.5, 10.0), (-15.0, 16.5),
                       (30.0, 23.0), (37.5, 23.0), (22.5, 16.5), (30.0, 16.5)]:
             fill = (86, 90, 96)
         d.rounded_rectangle([px(x) - 31, py(z) - 12, px(x) + 31, py(z) + 12], 5,
@@ -63,7 +63,7 @@ d.text((px(-35), py(-1.2)), "key panel (M2 × 2)", fill=BLUE, font=font(15))
 # caps
 CAPS = [
     (-22.5, 23.0, "W\nup", "w"), (-30.0, 16.5, "A\nleft", "a"),
-    (-22.5, 16.5, "S\ndown", "s"), (-15.0, 16.5, "D\nright", "d"),
+    (-22.5, 10.0, "Alt\ndown", "left alt"), (-15.0, 16.5, "D\nright", "d"),
     (30.0, 23.0, "O\nzoom −", "o"), (37.5, 23.0, "P\npreview", "p"),
     (22.5, 16.5, "K\nzoom +", "k"), (30.0, 16.5, "L\ndelete", "l"),
 ]
@@ -72,6 +72,11 @@ for x, z, label, key in CAPS:
               fill=(34, 36, 40), outline=(140, 144, 150), width=2)
     d.text((px(x), py(z) - 2), label, fill=(232, 232, 230), font=font(13, True),
            anchor="mm", align="center")
+# the S key is the centre of the cross; no cap
+d.ellipse([px(-22.5) - 12, py(16.5) - 12, px(-22.5) + 12, py(16.5) + 12],
+          outline=(150, 152, 156), width=1)
+d.text((px(-22.5), py(16.5)), "S", fill=(160, 162, 166), font=font(11, True),
+       anchor="mm")
 # shutter (space key, bottom-right)
 d.ellipse([px(37.5) - 64, py(3.5) - 64, px(37.5) + 64, py(3.5) + 64],
           fill=RED, outline=(120, 20, 20), width=3)
@@ -93,7 +98,7 @@ rows = [
     ("Zoom +", "K", "app: k"),
     ("Preview", "P", "app: p"),
     ("Delete", "L", "app: l"),
-    ("D-pad", "W / A / S / D", "app: w / a / s / d"),
+    ("D-pad", "W / A / D + Alt (down)", "app: w / a / d / left alt"),
 ]
 for i, (a, b, c) in enumerate(rows):
     yy = ly + 44 + i * 36
@@ -110,8 +115,9 @@ notes = [
     "pushes the key below.  Trim each stem so it just touches",
     "the key at rest; the key's own spring returns the cap.",
     "No switch, PCB, I²C or firmware change: the app maps the",
-    "keys shown above.  The number row above the panel and the",
-    "top edge (EXT/microSD) stay accessible.",
+    "keys shown above.  The S key is the cross centre (no cap);",
+    "it still maps down on the keyboard.  The number row above",
+    "the panel and the top edge (EXT/microSD) stay accessible.",
 ]
 for i, t in enumerate(notes):
     d.text((nx, ly + 44 + i * 30), t, fill=MUTED, font=font(17))

@@ -197,9 +197,9 @@ module device_proxy() {
 
 // ===========================================================================
 // MECHANICAL KEY PANEL (rear) - printed plungers press the built-in keys.
-// The app maps: space=shutter, W/A/S/D=d-pad, O=zoom out, K=zoom in,
-// P=preview, L=delete.  The panel sits on the rear bezel over the lower
-// keyboard; the number row stays visible.
+// The app maps: space=shutter, W/A/D + Alt=d-pad (cross, S is the centre),
+// O=zoom out, K=zoom in, P=preview, L=delete.  The panel sits on the rear
+// bezel over the lower keyboard; the number row stays visible.
 // ===========================================================================
 KEY_PANEL_X0 = -36.0;
 KEY_PANEL_X1 =  42.0;
@@ -216,7 +216,7 @@ KEY_SHUTTER_HEAD = 13.0;
 KEY_CAP_POS = [
     [-22.5, 23.0, "up",    "up"],
     [-30.0, 16.5, "left",  "left"],
-    [-22.5, 16.5, "down",  "down"],
+    [-22.5, 10.0, "down",  "down (alt key)"],
     [-15.0, 16.5, "right", "right"],
     [ 30.0, 23.0, "minus", "zoom out (o)"],
     [ 37.5, 23.0, "play",  "preview (p)"],

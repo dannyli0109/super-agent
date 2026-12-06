@@ -142,6 +142,12 @@ KEY_BINDINGS: Mapping[str, Mapping[str, str]] = {
         "a": "left",
         "right": "right",
         "d": "right",
+        # Mechanical panel: the cross's down cap presses the Alt key.
+        "left alt": "down",
+        "right alt": "down",
+        "alt": "down",
+        "leftalt": "down",
+        "rightalt": "down",
     },
     "review": {
         "8": "preview",
@@ -161,6 +167,11 @@ KEY_BINDINGS: Mapping[str, Mapping[str, str]] = {
         "a": "left",
         "right": "right",
         "d": "right",
+        "left alt": "down",
+        "right alt": "down",
+        "alt": "down",
+        "leftalt": "down",
+        "rightalt": "down",
     },
     "confirm": {
         "delete": "delete",

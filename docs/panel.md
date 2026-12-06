@@ -14,7 +14,7 @@ firmware, driver, soldering or I²C.
 | Shutter | `space` (bottom-right) | take photo / confirm | 13 mm, red, big |
 | D-pad up | `W` | up / EV + | 6 mm arrow |
 | D-pad left | `A` | left / previous film | 6 mm arrow |
-| D-pad down | `S` | down / EV − | 6 mm arrow |
+| D-pad down | `Alt` | down / EV − | 6 mm arrow (S is the cross centre) |
 | D-pad right | `D` | right / next film | 6 mm arrow |
 | Zoom − | `O` | zoom out | 6 mm minus |
 | Zoom + | `K` | zoom in | 6 mm plus |
@@ -22,7 +22,9 @@ firmware, driver, soldering or I²C.
 | Delete | `L` | move shot to trash | 6 mm trash |
 
 The app's live/review maps include the aliases `o`, `k` and `l`; `space`,
-`w/a/s/d` and `p` were already mapped. The panel is simply a mechanical
+`w/a/d` and `p` were already mapped. The cross's down cap presses the `Alt`
+key, which the app maps through the new `left alt` alias; `S` still maps down
+on the keyboard (with the panel off). The panel is simply a mechanical
 keyboard overlay.
 
 ## Coordinates
@@ -36,7 +38,8 @@ when looking at the front), **z** = height (device bottom 0). The panel is a
 | Shutter | 37.5 | 3.5 |
 | W / up | −22.5 | 23.0 |
 | A / left | −30.0 | 16.5 |
-| S / down | −22.5 | 16.5 |
+| Down (Alt) | −22.5 | 10.0 |
+| S (cross centre, no cap) | −22.5 | 16.5 |
 | D / right | −15.0 | 16.5 |
 | O / zoom − | 30.0 | 23.0 |
 | P / preview | 37.5 | 23.0 |
@@ -46,9 +49,12 @@ when looking at the front), **z** = height (device bottom 0). The panel is a
 Panel screws: **(−33.0, 0.75)** and **(41.0, 12.0)**, 2 × M2 × 5 self-tapping.
 
 The coordinates come from M5Stack's public Cardputer Zero front-cover model;
-the keys are 7.5 mm apart in x. The caps are deliberately small (6 mm heads)
-so they clear the 2 mm screen frame and the adjacent keys. The stems are
-printed long on purpose — **trim them to the real keys**.
+the keys are 7.5 mm apart in x. The four direction caps form a cross: W up,
+A left, D right, Alt down; the S key is the centre of the cross and has no
+hole or cap (it stays usable on the keyboard with the panel off). The caps
+are deliberately small (6 mm heads) so they clear the 2 mm screen frame and
+the adjacent keys. The stems are printed long on purpose — **trim them to
+the real keys**.
 
 ## Cap design
 
@@ -99,7 +105,7 @@ The top edge is open; the microSD is reachable without tools.
 | A key is held down | Stem too long — trim until the key rests fully up. |
 | Cap pops out | The flange is worn/damaged; reprint the cap (0.1–0.15 mm lip). |
 | Panel rocks | Check the two screws are seated and the keyboard opening is clear. |
-| Wrong action | Check the key map; the app aliases are `o/k/l`, `space`, `w/a/s/d`, `p`. |
+| Wrong action | Check the key map; the app aliases are `o/k/l`, `space`, `w/a/d`, `left alt`, `p`. |
 
 ## Safety
 

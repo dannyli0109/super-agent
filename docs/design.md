@@ -38,7 +38,8 @@ screen and keyboard face the photographer. The case:
 - clamps the device between a front plate and a rear bezel (4 × M2.5);
 - leaves the screen and the keyboard's number row visible;
 - adds a **mechanical key panel** over the lower keyboard: nine printed
-  plungers press the device's own keys (space, W/A/S/D, O, K, P, L). No
+  plungers press the device's own keys (space, W/A/D + Alt, O, K, P, L; S is
+  the cross centre). No
   electronics, no firmware, no I2C;
 - adds a right grip, a 1/4-20 tripod boss, a screen hood and a fit gauge;
 - leaves the top edge (EXT header, microSD) open; there is no top control
@@ -78,7 +79,7 @@ returns the cap and key.
 | Cap | Key | App action |
 |---|---|---|
 | Shutter (13 mm red) | `space` | shutter |
-| D-pad | `W`/`A`/`S`/`D` | up/left/down/right |
+| D-pad | `W`/`A`/`D` + `Alt` | up/left/right/down (cross; S is the centre) |
 | Zoom −/+ | `O`/`K` | zoom out/in |
 | Preview | `P` | review |
 | Delete | `L` | delete |

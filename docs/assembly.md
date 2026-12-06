@@ -78,7 +78,7 @@ epoxy, a clean cloth, the fit gauge.
 2. If a cap bottoms out early (the key is held), remove it and trim its stem
    by 0.2–0.3 mm with the craft knife. Test again. Repeat in small steps —
    too short and the cap will not press the key.
-3. The four D-pad caps, O/K/P/L and the shutter must each produce one distinct
+3. The four direction caps (W/A/D/Alt), O/K/P/L and the shutter must each produce one distinct
    action. The keys under the panel's solid area must stay at rest.
 4. Power on. Open the app. Test: shutter, D-pad (film/EV in live), zoom,
    preview, delete. The app behaves exactly as if the keys were typed.
@@ -111,7 +111,7 @@ epoxy, a clean cloth, the fit gauge.
 
 - **Hold**: the grip is on the right-hand side of the front; the shutter is
   the big red cap at the rear's lower right. The D-pad is on the rear's left
-  (the device's W/A/S/D), the zoom/preview/delete caps above the shutter.
+  (the device's W/A/D + Alt; S is the centre), the zoom/preview/delete caps above the shutter.
 - **Screen**: the app is a 320×170 landscape UI; the number row and the top
   edge (EXT/microSD) stay exposed.
 - **Keyboard**: remove the two M2 screws and lift the key panel to type

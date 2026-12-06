@@ -75,6 +75,9 @@ def test_mechanical_key_panel_aliases() -> None:
     assert input_mod.key_to_action("k") is Action.ZOOM_IN
     assert input_mod.key_to_action("l") is Action.DELETE
     assert input_mod.key_to_action("p") is Action.PREVIEW
+    # The cross's down cap presses Alt; S stays the cross centre.
+    assert input_mod.key_to_action("left alt") is Action.DOWN
+    assert input_mod.key_to_action("alt", "review") is Action.DOWN
     for key, action in (
         ("w", Action.UP),
         ("a", Action.LEFT),

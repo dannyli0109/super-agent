@@ -38,7 +38,7 @@ The software runs in two ways:
 - **Film picker** – eight recipes, direct number selection, live sidebar
   preview, LUTs cached lazily.
 - **Keyboard / mechanical key panel** – the built-in keyboard is the input;
-  the case's printed panel presses space / W / A / S / D / O / K / P / L.
+  the case's printed panel presses space / W / A / D / Alt / O / K / P / L (S is the cross centre).
   The optional MCP23017 driver is disabled (`PANEL_ENABLED = False`).
 - **Battery** – sysfs percentage when available, 76% fallback.
 - **Graceful degradation** – picamera2, smbus2, pygame and sysfs are all
@@ -158,14 +158,16 @@ opens no `/dev/i2c-1` (`PANEL_ENABLED = False`).
 | Physical control | Built-in key | App action |
 | --- | --- | --- |
 | Shutter (red cap) | `space` | shutter / capture |
-| D-pad | `W` / `A` / `S` / `D` | up/left/down/right |
+| D-pad | `W` / `A` / `D` + `Alt` | up/left/right/down (S is the cross centre) |
 | Zoom − / + | `O` / `K` | zoom out / in |
 | Preview | `P` | review / return |
 | Delete | `L` | delete |
 
 The caps are captive plungers with a stem trimmed to just touch the key at
-rest; the key's own spring returns both. See the repository's
-`docs/panel.md` for the key map, cap geometry, trimming and test procedure.
+rest; the key's own spring returns both. The cross's down cap presses the
+`Alt` key (`left alt` alias); the `S` key is the cross centre, has no cap and
+still maps down on the keyboard. See the repository's `docs/panel.md` for the
+key map, cap geometry, trimming and test procedure.
 The optional `Panel` class in `cardcam/input.py` is kept for the previous
 revision's hardware and is covered by tests, but this case never enables it.
 

@@ -7,7 +7,7 @@ the **Bambu Lab X2D** (256 × 256 × 260 mm).
 ![CardCam Zero, rear view with the mechanical key panel and the live camera app](case/renders/back_ui.png)
 
 **Mechanical controls only.** Nine printed plungers press the Cardputer Zero's
-own keyboard keys (space, W/A/S/D, O, K, P, L). There is **no MCP23017, no PCB,
+own keyboard keys (space, W/A/D + Alt, O, K, P, L). There is **no MCP23017, no PCB,
 no wiring and no firmware change** — the app maps those keys.
 
 ## 中文简介
@@ -17,7 +17,7 @@ CardCam Zero 把 M5Stack Cardputer Zero（IMX219 摄像头）变成一台可 3D 
 （EXT 排针/microSD 可访问）。九颗打印按键通过顶杆直接压 Cardputer Zero 自带键盘
 的按键——**不需要 MCP23017、电路板、焊接或额外电子元件**。
 
-- 快门 = 空格键；方向键 = W/A/S/D；变焦 −/+ = O/K；预览 = P；删除 = L
+- 快门 = 空格键；方向键 = W/A/D + Alt（十字，S 为中心）；变焦 −/+ = O/K；预览 = P；删除 = L
 - 9 个打印 STL：前壳、后盖、按键面板、按键、快门帽、镜头筒、镜头圈、遮光罩、试配规
 - Bambu Lab X2D 打印；PETG/PLA；4 × M2.5 + 2 × M2 螺丝、1/4-20 三脚架螺母
 - 带 8 种富士风格原始滤镜的 CardCam 应用；80 项测试、可复现截图和 headless demo
@@ -42,7 +42,7 @@ adds:
 
 - a **mechanical key panel** over the lower keyboard: nine captive caps whose
   stems press the built-in keys. The shutter is the **space** key (big red
-  cap); the D-pad is **W/A/S/D**; zoom −/+ are **O/K**; preview is **P**;
+  cap); the D-pad is **W/A/D + Alt** (S is the cross centre); zoom −/+ are **O/K**; preview is **P**;
   delete is **L**. The app already maps these keys, so no firmware or drivers
   are involved.
 - a right-hand grip, a 1/4-20 tripod boss, a friction-fit screen hood, and a
@@ -99,7 +99,7 @@ the film maths and the device notes.
 | Physical control | Built-in key | App action |
 |---|---|---|
 | Shutter (red cap) | `space` | take photo / confirm |
-| D-pad | `W` / `A` / `S` / `D` | up/left/down/right (EV, film, review) |
+| D-pad | `W` / `A` / `D` + `Alt` | up/left/right/down (cross; S is the centre; EV, film, review) |
 | Zoom − / + | `O` / `K` | 1×–3× digital zoom |
 | Preview | `P` | review the last shot |
 | Delete | `L` | move the current shot to the trash |
